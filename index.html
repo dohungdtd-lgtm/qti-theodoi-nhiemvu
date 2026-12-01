@@ -1012,7 +1012,7 @@ function dsDaLoc() {
       else if (k !== tt) return false; }
     if (tu || den) { const n = ngayCua(t, loaiNgay); if (!n || (tu && n < tu) || (den && n > den)) return false; }
     if (locDV && !donViCua(t).includes(locDV)) return false;
-    if (q && !boDau([t.ma, t.noiDung, t.donVi, t.phoiHop, t.chuTriUB, t.dauMoi, t.vbPhanCong, t.vanBan, t.ketQua, t.ghiChu].join(" ")).includes(q)) return false;
+    if (q && !boDau([t.ma, t.noiDung, t.donVi, t.phoiHop, t.chuTriUB, t.dauMoi, t.vbPhanCong, t.vanBan, t.ketQua, t.ghiChu, (t.lichSu || []).map(e => e && e.nd).join(" ")].join(" ")).includes(q)) return false;
     return true;
   });
   const sx = $("l-sx").value, xong = t => t.trangThai === "Đã hoàn thành" ? 1 : 0;
@@ -1853,7 +1853,8 @@ function khoiDongFile() {
   document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); luuVaoFile(); } });
 }
 async function khoiDong() {
-  veNgay(); moTab((location.hash || "").slice(1), false); ve();
+  veNgay(); const [hTab, hQ] = (location.hash || "").slice(1).split("?"); moTab(hTab, false); ve();
+  if (hQ) { try { const g = {}; new URLSearchParams(hQ).forEach((v, k) => { if (LOC[k]) g[k] = v; }); if (Object.keys(g).length) locTheo(g); } catch (e) {} }
   if (S.docLap) return khoiDongFile();
   const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
   use("sample").then(async s => { if (!s) return tatAI(); S.sample = s; const gh = await s.limits().catch(() => null); S.anh = gh && gh.images ? gh.images : null; });
