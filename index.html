@@ -1931,7 +1931,16 @@ khoiDong();
   }
   for (const id of ["xh-q", "xh-loai"]) g(id).addEventListener("input", ve);
   g("xh-bang").addEventListener("click", e => { const b = e.target.closest("button[data-xa]"); if (!b) return; mo = mo === b.dataset.xa ? "" : b.dataset.xa; ve(); });
-  ve();
+  function tuHash() {
+    const [tab, q] = (location.hash || "").slice(1).split("?");
+    if (tab !== "xep-hang" || !q) return;
+    let xa = ""; try { xa = (new URLSearchParams(q).get("xa") || "").normalize("NFC"); } catch (e) {}
+    const r = D.rows.find(r => r.xa.normalize("NFC") === xa); if (!r) return;
+    mo = r.xa; g("xh-q").value = ""; g("xh-loai").value = ""; ve();
+    const b = g("xh-bang").querySelector("button[aria-expanded=\"true\"]"); if (b) setTimeout(() => b.closest("tr").scrollIntoView({ block: "start" }), 50);
+  }
+  window.addEventListener("hashchange", () => { const tb = document.querySelector('.tab[data-tab="xep-hang"]'); if ((location.hash || "").startsWith("#xep-hang") && tb) tb.click(); tuHash(); });
+  ve(); tuHash();
 })();
 </script>
 </body></html>
