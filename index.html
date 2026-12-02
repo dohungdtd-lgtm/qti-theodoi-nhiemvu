@@ -1894,6 +1894,7 @@ khoiDong();
 .xh-canh.vang h3{color:#7d4e00}
 .xh-nhan{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:4px;padding:1px 5px;margin-right:6px;color:#fff;vertical-align:1px}
 .xh-nhan.do{background:#cf222e}
+.xh-qh,.xh-qh .ma,.xh-qh .ghi{color:#cf222e!important;font-weight:600}
 .xh-nhan.vang{background:#bf8700}
 .xh-ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .xh-ct h3{font-size:14px;margin:0 0 6px}
@@ -1911,16 +1912,16 @@ khoiDong();
   const MAU = r => r.xep_loai === "Tốt" ? "#1a7f37" : r.xep_loai === "Khá" ? "#d4a20b" : "#cf222e";
   const NGAY = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
   let mo = "";
-  function dsNv(list, st, nhan) {
-    return "<ol start=\"" + (st || 1) + "\">" + list.map(m => { const n = D.nv[m] || ["", ""]; return "<li>" + (nhan || "") + "<span class=\"ma\">" + esc(m) + "</span>: " + esc(n[0]) + (n[1] ? " <span class=\"ghi\">(hạn " + NGAY(n[1]) + ")</span>" : "") + "</li>"; }).join("") + "</ol>";
+  function dsNv(list, st, nhan, lc) {
+    return "<ol start=\"" + (st || 1) + "\">" + list.map(m => { const n = D.nv[m] || ["", ""]; return "<li" + (lc ? " class=\"" + lc + "\"" : "") + ">" + (nhan || "") + "<span class=\"ma\">" + esc(m) + "</span>: " + esc(n[0]) + (n[1] ? " <span class=\"ghi\">(hạn " + NGAY(n[1]) + ")</span>" : "") + "</li>"; }).join("") + "</ol>";
   }
   function chiTiet(r) {
     const d = (D.ds || {})[r.xa] || { ht: [], tre: [], dth: [], qh: [] };
     const xong = d.ht.length + d.tre.length, chua = d.dth.length + d.qh.length, treKhac = Math.max(0, r.ht_tre - d.tre.length);
     let canh = "";
-    if (d.qh.length) canh += "<div class=\"xh-canh do\"><h3>⚠ Quá hạn, chưa hoàn thành: " + d.qh.length + " nhiệm vụ – đề nghị khẩn trương thực hiện, báo cáo kết quả</h3>" + dsNv(d.qh, 1, "<span class=\"xh-nhan do\">QUÁ HẠN</span>") + "</div>";
+    if (d.qh.length) canh += "<div class=\"xh-canh do\"><h3>⚠ Quá hạn: " + d.qh.length + " nhiệm vụ – đề nghị khẩn trương thực hiện, báo cáo kết quả</h3>" + dsNv(d.qh, 1, "<span class=\"xh-nhan do\">QUÁ HẠN</span>", "xh-qh") + "</div>";
     if (r.ht_tre) canh += "<div class=\"xh-canh vang\"><h3>Hoàn thành trễ hạn: " + r.ht_tre + " nhiệm vụ</h3>" + (d.tre.length ? dsNv(d.tre, 1, "<span class=\"xh-nhan vang\">TRỄ HẠN</span>") : "") + (treKhac ? "<p class=\"ghi\">" + (d.tre.length ? "Ngoài ra còn " : "") + treKhac + " nhiệm vụ hoàn thành trễ hạn theo kết quả rà soát ngày 27/11/2026.</p>" : "") + "</div>";
-    return "<tr class=\"xh-mo\"><td colspan=\"9\">" + canh + "<div class=\"xh-ct\"><div><h3>Đã hoàn thành: " + xong + " nhiệm vụ" + (r.ht_tre ? " (trong đó trễ hạn " + r.ht_tre + ")" : "") + "</h3>" + (xong ? dsNv(d.tre, 1, "<span class=\"xh-nhan vang\">TRỄ HẠN</span>") .replace(/<ol start="1"><\/ol>/, "") + dsNv(d.ht, d.tre.length + 1) : "<p class=\"ghi\">Không có</p>") + "</div><div><h3>Chưa hoàn thành: " + chua + " nhiệm vụ" + (d.qh.length ? " (trong đó quá hạn " + d.qh.length + ")" : "") + "</h3>" + (chua ? dsNv(d.qh, 1, "<span class=\"xh-nhan do\">QUÁ HẠN</span>").replace(/<ol start="1"><\/ol>/, "") + dsNv(d.dth, d.qh.length + 1) : "<p class=\"ghi\">Không có</p>") + "</div></div></td></tr>";
+    return "<tr class=\"xh-mo\"><td colspan=\"9\">" + canh + "<div class=\"xh-ct\"><div><h3>Đã hoàn thành: " + xong + " nhiệm vụ" + (r.ht_tre ? " (trong đó trễ hạn " + r.ht_tre + ")" : "") + "</h3>" + (xong ? dsNv(d.tre, 1, "<span class=\"xh-nhan vang\">TRỄ HẠN</span>") .replace(/<ol start="1"><\/ol>/, "") + dsNv(d.ht, d.tre.length + 1) : "<p class=\"ghi\">Không có</p>") + "</div><div><h3>Đang thực hiện: " + chua + " nhiệm vụ" + (d.qh.length ? " (trong đó <span style=\"color:#cf222e\">quá hạn " + d.qh.length + "</span>)" : "") + "</h3>" + (chua ? dsNv(d.qh, 1, "<span class=\"xh-nhan do\">QUÁ HẠN</span>", "xh-qh").replace(/<ol start="1"><\/ol>/, "") + dsNv(d.dth, d.qh.length + 1) : "<p class=\"ghi\">Không có</p>") + "</div></div></td></tr>";
   }
   function ve() {
     const q = bo(g("xh-q").value.trim()), l = g("xh-loai").value;
