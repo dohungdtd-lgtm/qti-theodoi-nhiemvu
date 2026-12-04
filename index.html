@@ -898,7 +898,7 @@ function veTongQuan() {
 
   // Thẻ cần đôn đốc
   const can = c.quahan + c.saphan, muc = !S.daTai ? "" : c.quahan ? "crit" : c.saphan ? "warn" : "good";
-  const ganNhat = ds.filter(t => { const k = tinhTrang(t).k; return (k === "saphan" || k === "dang") && hopLeISO(t.han); }).sort(sapHan)[0];
+  const ganNhat = ds.filter(t => { const k = tinhTrang(t).k; return (k === "saphan" || k === "dang") && hopLeISO(t.han) && soNgay(t.han) >= 0; }).sort(sapHan)[0];
   const soGan = ganNhat ? ds.filter(t => t.han === ganNhat.han && tinhTrang(t).k !== "xong").length : 0;
   $("tq-hero").className = "hero c4 " + muc;
   $("tq-hero").innerHTML = '<span class="nhan">Cần đôn đốc</span><div class="hero-so"><b>' + (S.daTai ? can : "…") + "</b><span>nhiệm vụ</span></div>" +
